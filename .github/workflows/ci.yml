@@ -18,10 +18,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.14
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: "pip"
 
       - name: Install Linting Tools
@@ -35,14 +35,10 @@ jobs:
       - name: Ruff Formatting Check
         run: ruff format --check .
 
-  test-matrix:
-    name: Test Suite (Python ${{ matrix.python-version }})
+  test-suite:
+    name: Test Suite (Python 3.14)
     runs-on: ubuntu-latest
     needs: [lint-and-format]
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.12", "3.13"]
     services:
       postgres:
         image: postgres:17
@@ -62,10 +58,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
+      - name: Set up Python 3.14
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.14"
           cache: "pip"
 
       - name: Install Package & Dependencies
@@ -84,7 +80,18 @@ jobs:
         run: |
           mkdir -p data
           alembic upgrade head
+          alembic current
           alembic check
+          python -c "
+          from sqlalchemy import create_engine, inspect
+          engine = create_engine('sqlite:///./data/niftylens.db')
+          tables = inspect(engine).get_table_names()
+          print('Migrated SQLite tables:', tables)
+          assert 'daily_bars' in tables
+          assert 'corporate_actions' in tables
+          assert 'ingestion_audit' in tables
+          assert 'alembic_version' in tables
+          "
 
       - name: Execute Pytest Suite with Coverage & Live PostgreSQL
         env:
@@ -93,7 +100,7 @@ jobs:
           pytest -v --cov=src/niftylens --cov-fail-under=80
 
   postgres-clean-migration:
-    name: PostgreSQL Clean DB Migration Test
+    name: PostgreSQL Clean DB Migration Test (Python 3.14)
     runs-on: ubuntu-latest
     needs: [lint-and-format]
     services:
@@ -115,10 +122,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.14
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: "pip"
 
       - name: Install Package & Dependencies
@@ -131,13 +138,15 @@ jobs:
           DATABASE_URL: postgresql+psycopg2://test_user:test_password@localhost:5432/niftylens_clean_test
         run: |
           alembic upgrade head
+          alembic current
           alembic check
           python -c "
           from sqlalchemy import create_engine, inspect
           engine = create_engine('postgresql+psycopg2://test_user:test_password@localhost:5432/niftylens_clean_test')
           tables = inspect(engine).get_table_names()
-          print('Migrated tables:', tables)
+          print('Migrated tables in PostgreSQL 17:', tables)
           assert 'daily_bars' in tables
           assert 'corporate_actions' in tables
           assert 'ingestion_audit' in tables
+          assert 'alembic_version' in tables
           "
