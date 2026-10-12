@@ -1,5 +1,6 @@
 """Alembic environment configuration script for NiftyLens."""
 
+import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
@@ -18,10 +19,14 @@ if config.config_file_name is not None:
 # Set model metadata for autogenerate support
 target_metadata = Base.metadata
 
-# Set sqlalchemy.url from application settings if not already provided
+# Set sqlalchemy.url from environment or application settings if not already provided
 if not config.get_main_option("sqlalchemy.url"):
-    settings = get_settings()
-    config.set_main_option("sqlalchemy.url", settings.database_url)
+    env_db_url = os.environ.get("DATABASE_URL")
+    if env_db_url:
+        config.set_main_option("sqlalchemy.url", env_db_url)
+    else:
+        settings = get_settings()
+        config.set_main_option("sqlalchemy.url", settings.database_url)
 
 
 def run_migrations_offline() -> None:

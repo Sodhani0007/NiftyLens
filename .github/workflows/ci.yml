@@ -78,8 +78,12 @@ jobs:
           python -c "import niftylens; print(f'Successfully imported niftylens {niftylens.__file__}')"
           python -c "from niftylens.storage.models import Base; print('Models verified')"
 
-      - name: Run Alembic Migration & Drift Check
+      - name: Run Alembic Migration & Drift Check (SQLite)
+        env:
+          DATABASE_URL: sqlite:///./data/niftylens.db
         run: |
+          mkdir -p data
+          alembic upgrade head
           alembic check
 
       - name: Execute Pytest Suite with Coverage & Live PostgreSQL
@@ -122,11 +126,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,postgres]"
 
-      - name: Run Fresh Database Alembic Migration
+      - name: Run Fresh Database Alembic Migration & Drift Check (PostgreSQL 17)
         env:
           DATABASE_URL: postgresql+psycopg2://test_user:test_password@localhost:5432/niftylens_clean_test
         run: |
           alembic upgrade head
+          alembic check
           python -c "
           from sqlalchemy import create_engine, inspect
           engine = create_engine('postgresql+psycopg2://test_user:test_password@localhost:5432/niftylens_clean_test')
