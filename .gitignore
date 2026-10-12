@@ -1,0 +1,65 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.pytest_tmp/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+powershell.cmd
+
+# Build, packaging, and distributions
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+*.whl
+
+# Virtual Environments
+.env
+.env.*
+!.env.example
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Database files, dumps, and credentials
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.dump.gz
+*.rdb
+*.log
+*.pem
+*.key
+*.cert
+*.crt
+*credential*.json
+*secret*.json
+
+# Project Data and Snapshot stores
+data/raw/*
+!data/raw/.gitkeep
+data/*.db
+!data/.gitkeep
+!data/fixtures/*
+!data/reference/*
+
+# Streamlit & IDE configs
+.streamlit/
+.vscode/
+.idea/
+
+# OS specific
+.DS_Store
+Thumbs.db
+desktop.ini

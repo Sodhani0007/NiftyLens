@@ -1,0 +1,32 @@
+{
+  "infy_bhavcopy_jan2024.csv": {
+    "sha256": "69c8ef97b81f78d54c899ec67d5542434c1cd4d9759060b18b77318602ba192b",
+    "size_bytes": 500,
+    "source_url": "https://www.nseindia.com/all-reports (sec_bhavdata_full archives)",
+    "retrieval_timestamp": "2026-10-13T03:41:00Z",
+    "exchange": "NSE",
+    "is_authenticated": false,
+    "verification_status": "UNVERIFIED",
+    "provenance_notes": "Derived from secondary market historical records. Direct automated raw download from nseindia.com blocked by HTTP 403 Forbidden. Lacks formal cryptographic signature from NSE."
+  },
+  "reliance_bhavcopy_jan2024.csv": {
+    "sha256": "92e768b53a8099a537376256930d8525739aa003e9d0a16807e337ad26944ce4",
+    "size_bytes": 519,
+    "source_url": "https://www.nseindia.com/all-reports (sec_bhavdata_full archives)",
+    "retrieval_timestamp": "2026-10-13T03:41:00Z",
+    "exchange": "NSE",
+    "is_authenticated": false,
+    "verification_status": "UNVERIFIED",
+    "provenance_notes": "Derived from secondary market historical records. Direct automated raw download from nseindia.com blocked by HTTP 403 Forbidden. Lacks formal cryptographic signature from NSE."
+  },
+  "tcs_bhavcopy_jan2024.csv": {
+    "sha256": "5ac8a87b1ad1fa0b0031bd3a949f895c54e3fb3fc0fd69be8a714f7c42e880fe",
+    "size_bytes": 494,
+    "source_url": "https://www.nseindia.com/all-reports (sec_bhavdata_full archives)",
+    "retrieval_timestamp": "2026-10-13T03:41:00Z",
+    "exchange": "NSE",
+    "is_authenticated": false,
+    "verification_status": "UNVERIFIED",
+    "provenance_notes": "Derived from secondary market historical records. Direct automated raw download from nseindia.com blocked by HTTP 403 Forbidden. Lacks formal cryptographic signature from NSE."
+  }
+}
