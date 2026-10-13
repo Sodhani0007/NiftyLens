@@ -2,6 +2,7 @@
 
 import os
 from logging.config import fileConfig
+from pathlib import Path
 
 from sqlalchemy import engine_from_config, pool
 
@@ -19,13 +20,36 @@ if config.config_file_name is not None:
 # Set model metadata for autogenerate support
 target_metadata = Base.metadata
 
-# Set sqlalchemy.url: environment variable takes precedence, then alembic config, then application settings
+# Determine sqlalchemy.url:
+# Precedence:
+# 1. Explicit command-line -x db_url=...
+# 2. Environment variable DATABASE_URL (explicitly overrides alembic.ini)
+# 3. sqlalchemy.url from alembic config / alembic.ini
+# 4. Application settings (Settings().database_url)
+cmd_x_args = context.get_x_argument(as_dictionary=True)
+x_db_url = cmd_x_args.get("db_url") if cmd_x_args else None
 env_db_url = os.environ.get("DATABASE_URL")
-if env_db_url:
-    config.set_main_option("sqlalchemy.url", env_db_url)
-elif not config.get_main_option("sqlalchemy.url"):
+
+if x_db_url and x_db_url.strip():
+    selected_url = x_db_url.strip()
+elif env_db_url and env_db_url.strip():
+    selected_url = env_db_url.strip()
+elif config.get_main_option("sqlalchemy.url"):
+    selected_url = config.get_main_option("sqlalchemy.url")
+else:
     settings = get_settings()
-    config.set_main_option("sqlalchemy.url", settings.database_url)
+    selected_url = settings.database_url
+
+# For SQLite URLs, resolve relative paths to canonical absolute paths
+# and ensure the parent directory exists to prevent working directory drift
+if selected_url.startswith("sqlite:///"):
+    sqlite_raw_path = selected_url.replace("sqlite:///", "", 1)
+    if sqlite_raw_path and not sqlite_raw_path.startswith(":memory:"):
+        path_obj = Path(sqlite_raw_path).resolve()
+        path_obj.parent.mkdir(parents=True, exist_ok=True)
+        selected_url = f"sqlite:///{path_obj.as_posix()}"
+
+config.set_main_option("sqlalchemy.url", selected_url)
 
 
 def run_migrations_offline() -> None:

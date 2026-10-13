@@ -8,12 +8,13 @@ from sqlalchemy import create_engine, inspect
 from alembic import command
 
 
-def test_alembic_migration_upgrade_and_downgrade(tmp_path: Path):
+def test_alembic_migration_upgrade_and_downgrade(tmp_path: Path, monkeypatch):
     """Verify that Alembic migrations run cleanly up to head and down to base."""
     db_file = tmp_path / "alembic_test.db"
     db_url = f"sqlite:///{db_file}"
 
     # Configure Alembic to target the isolated test database
+    monkeypatch.setenv("DATABASE_URL", db_url)
     alembic_cfg = Config("alembic.ini")
     alembic_cfg.set_main_option("sqlalchemy.url", db_url)
 
